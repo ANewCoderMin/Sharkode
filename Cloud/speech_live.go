@@ -32,6 +32,10 @@ func (g *gateway) liveSpeech(w http.ResponseWriter, r *http.Request) {
 }
 
 func (g *gateway) streamSpeech(w http.ResponseWriter, r *http.Request, mode speechMode) {
+	if strings.TrimSpace(os.Getenv("CUSTOM_STT_URL")) != "" {
+		g.streamCustomSpeech(w, r, mode)
+		return
+	}
 	pilot := mode != phoneSpeech
 	ws, key := os.Getenv("PULSE_DASHSCOPE_WORKSPACE"), os.Getenv("DASHSCOPE_API_KEY")
 	if key == "" || !strings.HasPrefix(ws, "ws-") || strings.Trim(ws, "abcdefghijklmnopqrstuvwxyz0123456789-") != "" {
